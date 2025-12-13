@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Threading;
 
 namespace BlackJack
 {
@@ -16,6 +17,13 @@ namespace BlackJack
         const string OPTION_CHOISIR_NOMBRE_PAQUETS = "2";
         const string OPTION_MODIFIER_ARGENT = "3";
         const string OPTION_QUITTER = "q";
+
+        // Choix Blackjack
+        const string OPTION_TIRER_CARTES = "1";
+        const string OPTION_DOUBLER_MISE = "2";
+        const string OPTION_DIVISER_MISE = "3";
+        const string OPTION_CHOISIR_MISE = "4";
+        const string OPTION_MENU_PRINCIPAL = "m";
 
         static void Main(string[] args)
         {
@@ -34,13 +42,13 @@ namespace BlackJack
                 {
                     case OPTION_JOUER_BLACKJACK:
                         AjouterCartesPaquets(nombrePaquets, out cartesAffichables, out cartesMath);
-
+                        JouerBlackJack(argentTotal, cartesMath, cartesAffichables);
                         break;
                     case OPTION_CHOISIR_NOMBRE_PAQUETS:
                         nombrePaquets = ModifierNombrePaquets();
                         break;
                     case OPTION_MODIFIER_ARGENT:
-                        argentTotal = ModifierArgent(argentTotal);
+                        argentTotal = ModifierArgent();
                         break;
                 }
             } while (choixMenu != "q");
@@ -52,12 +60,12 @@ namespace BlackJack
         static void AfficherMenuPrincipal(double Banque,int nombrePaquets, out string choix)
         {
             Console.Clear();
-            Console.WriteLine("***********************************");
-            Console.WriteLine("*          ♣ BlackJack ♣          *");
-            Console.WriteLine("***********************************\n");
+            Console.WriteLine("************************************");
+            Console.WriteLine("*              Casino              *");
+            Console.WriteLine("************************************\n");
             Console.WriteLine($"Argent total: {Banque:0.00} $");
             Console.WriteLine($"Nombre de paquets de cartes: {nombrePaquets}\n");
-            Console.WriteLine("1) Jouer au BlackJack");
+            Console.WriteLine("1) Jouer au BlackJack\n");
             Console.WriteLine("2) Choisir le nombre de paquets");
             Console.WriteLine("3) Modifier son argent total\n");
             Console.WriteLine("q) Quitter le jeu\n");
@@ -86,8 +94,9 @@ namespace BlackJack
         }
 
         // Modifier l'argent total
-        static double ModifierArgent(double argent)
+        static double ModifierArgent()
         {
+            double argent;
             bool argentEstValide;
             Console.Clear();
             do
@@ -119,10 +128,10 @@ namespace BlackJack
         }
 
         // Ajouter les cartes aux paquets
-        static void AjouterCartesPaquets(int nombrePaquets, out List<string> cartesAffichable, out List<int> cartesMath)
+        static void AjouterCartesPaquets(int nombrePaquets, out List<string> cartesAffichable, out List<int> cartesNombres)
         {
             cartesAffichable = new List<string>();
-            cartesMath = new List<int>();
+            cartesNombres = new List<int>();
 
             for (int i = 0; i < nombrePaquets; i++)
             {
@@ -130,7 +139,12 @@ namespace BlackJack
                 {
                     for (int nombre = 1; nombre <= VALEUR_ROI; nombre++)
                     {
-                        cartesMath.Add(nombre);
+                        int nombreMath;
+                        if (nombre > 10)
+                            nombreMath = 10;
+                        else
+                            nombreMath = nombre;
+                        cartesNombres.Add(nombreMath);
                         switch (k)
                         {
                             case 0:
@@ -151,7 +165,68 @@ namespace BlackJack
             }
         }
 
+        static private void JouerBlackJack(double argent, List<int> CartesNombre, List<string> cartesAffichable)
+        {
+            // Initialiser les variables utilisés
+            double mise = 0;
+            string choix = "";
+            bool jeuEnCours = false;
 
+            do
+            {
+                Console.Clear();
+                Console.WriteLine("-------------------------------------");
+                Console.WriteLine("|      ♣ ♠    BlackJack    ♥ ♦      |");
+                Console.WriteLine("-------------------------------------\n");
+
+                Console.WriteLine("--- Main du Dealer ---\n");
+                Console.WriteLine($"  \n");
+                Console.WriteLine($"Total: ");
+                Console.WriteLine();
+
+                Console.WriteLine("--- Votre main ---\n");
+                Console.WriteLine($"  \n");
+                Console.WriteLine($"Total: ");
+                Console.WriteLine();
+
+                Console.WriteLine("---\n");
+                Console.WriteLine($"Votre argent: {argent:0.00}$");
+                Console.WriteLine($"Mise: {mise:0.00}$\n");
+                Console.WriteLine("1) Tirer des cartes");
+                Console.WriteLine("2) Doubler la mise");
+                Console.WriteLine("3) Diviser la mise par 2");
+                Console.WriteLine("4) Choisir la mise\n");
+                Console.WriteLine("m) Menu principal\n");
+
+                if (!jeuEnCours)
+                {
+                    bool choixEstValide = false;
+                    do
+                    {
+                        Console.Write("Entrez votre choix: ");
+                        choix = Console.ReadLine();
+                        switch (choix)
+                        {
+                            case OPTION_TIRER_CARTES:
+                            case OPTION_DOUBLER_MISE:
+                            case OPTION_DIVISER_MISE:
+                            case OPTION_CHOISIR_MISE:
+                            case OPTION_MENU_PRINCIPAL:
+                                choixEstValide = true;
+                                break;
+                            default:
+                                Console.WriteLine("Erreur: choix invalide.");
+                                break;
+                        }
+                    } while (!choixEstValide);
+                }
+                
+
+
+
+            } while (choix != OPTION_MENU_PRINCIPAL);
+
+        }
 
         // Fin du scope Program
     }
